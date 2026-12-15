@@ -774,9 +774,9 @@ body {
         <!-- ── Step 1: Your Details ── -->
         <div class="pane active" id="pane1">
           <div class="pane-title">Your Details</div>
-          <div class="pane-sub">Search for your name below, or add yourself if you're not listed.</div>
+          <div class="pane-sub">Type your name and choose your department.</div>
 
-          <div class="field">
+          <div class="field" style="display:none;">
             <label class="field-label req">Who is submitting this request?</label>
             <div class="search-wrap">
               <input id="userSearch" type="text" class="field-input" placeholder="Start typing your name…"
@@ -800,7 +800,7 @@ body {
           <div class="new-user-box" id="newUserBox">
             <div class="info-box blue" style="margin-bottom:12px;">
               <span>ℹ️</span>
-              <span>You'll be added as a <strong>Viewer</strong>. An admin can update your role later.</span>
+              <span>Please type your name as it appears at Street Group.</span>
             </div>
             <div class="field-2col">
               <div class="field">
@@ -1182,7 +1182,7 @@ const SKIPPABLE = new Set([3]);
 const SKIP_LABELS = { 3: 'Training Details' };
 let skippedSteps = new Set();
 
-let users       = [];
+let users       = [];   // no longer loaded: the form does not read the staff list
 let departments = [];
 let trainingTypes = [];
 let selectedLocation = '';
@@ -1190,18 +1190,9 @@ let selectedLocation = '';
 // ── Init ───────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
   renderProgress();
-  await Promise.all([loadUsers(), loadDepartments(), loadTrainingTypes()]);
+  await Promise.all([loadDepartments(), loadTrainingTypes()]);
+  showNewUser();   // everyone types their name; the form no longer loads or writes the staff list
 });
-
-// ── Load users ─────────────────────────────────────────────────
-async function loadUsers() {
-  try {
-    const j = await jsonpRequest(SCRIPT_URL + '?action=getUsers&t=' + Date.now());
-    if (j.success && j.users) users = j.users.filter(u => u.active !== false);
-  } catch (e) {
-    console.warn('Could not load users:', e.message);
-  }
-}
 
 // ── Load departments ───────────────────────────────────────────
 async function loadDepartments() {
@@ -1451,13 +1442,6 @@ async function submitForm() {
     const dept = document.getElementById('newDept').value.trim();
     submitterName = fn + ' ' + ln;
     team = dept;
-    try {
-      await jsonpRequest(SCRIPT_URL + '?action=saveUser&userId=u_form_' + Date.now()
-        + '&firstName=' + encodeURIComponent(fn)
-        + '&lastName='  + encodeURIComponent(ln)
-        + '&department=' + encodeURIComponent(dept)
-        + '&role=viewer&active=true&addedBy=Request+Form');
-    } catch(e) { console.warn('Could not save new user:', e.message); }
   }
 
   const referralNotes = document.getElementById('referralNotes').value.trim();
